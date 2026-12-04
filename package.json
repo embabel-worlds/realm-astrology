@@ -16,7 +16,7 @@
     "deepnatal": "0.1.3"
   },
   "devDependencies": {
-    "@embabel/runtime-types": "file:../assistant/tooling/runtime-types",
+    "@embabel/runtime-types": "github:embabel-worlds/runtime-types#v0.0.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^20.0.0",
     "esbuild": "^0.25.0",
