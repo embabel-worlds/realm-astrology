@@ -110,9 +110,8 @@
   userAnchor: false
   description: >-
     One chart, keyed by the birth key it was cast from (`spec`): the signs that matter most (Sun, Moon, rising), the two angles, and — unusually —
-    what the chart cannot say. `engineAgreementArcmin` is how far this realm's two independent
-    ephemerides disagreed, `degradedReason` says when Placidus had to be abandoned for the
-    latitude, `tzAmbiguity` names a defensible alternative zone, and `moonSignAmbiguous` warns
+    what the chart cannot say. `degradedReason` says when Placidus had to be abandoned for the
+    latitude, `tzAmbiguity` names a second zone or a second hour the birth time could mean, and `moonSignAmbiguous` warns
     that an unknown birth time leaves the Moon's sign undecided. A chart that hid those would
     look more authoritative and be worth less.
   virtualJoins:
@@ -160,13 +159,7 @@
     ascendantUnstable:
       type: boolean
       description: "True inside the polar circles, where the ascendant is mathematically unstable and two tools may differ by 180° without either being wrong."
-    engineAgreementArcmin:
-      type: float
-      description: "Worst disagreement, in arcminutes, between this realm's two ephemerides. Its own accuracy, as a queryable number."
-    crossCheckMaxArcmin:
-      type: float
-      description: "The house engine's own internal cross-check, in arcminutes."
-    tzAmbiguity: "A defensible alternative zone for these coordinates, where one exists. Null normally."
+    tzAmbiguity: "Another reading of the birth time that can be defended: a second zone for these coordinates, or an hour that came twice because the clocks went back. Says which was used and what the other would be. Null normally."
     moonUncertaintyDegrees:
       type: float
       description: "How far the Moon moves across an unknown-time birth day. Over about 13° it may change sign."

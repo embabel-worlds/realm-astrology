@@ -51,8 +51,7 @@ Read these *before* interpreting, and tell the reader what they say when they sa
 | `moonSignAmbiguous` | The Moon crossed a sign on the birth day; its sign depends on the hour. Give both, or ask. |
 | `degradedReason` | Placidus failed for the latitude and whole-sign houses were used instead. Say which system the houses are in. |
 | `ascendantUnstable` | A polar birth: the ascendant is mathematically unstable and another tool may legitimately differ by 180°. |
-| `tzAmbiguity` | Another time zone is defensible for those coordinates. A wrong zone moves the ascendant by a whole sign, so resolve it before reading the houses. |
-| `engineAgreementArcmin` | How far the realm's two ephemerides disagreed. Under a few arcminutes it affects nothing; mention it only if asked. |
+| `tzAmbiguity` | The birth time can mean two instants: another time zone is defensible for those coordinates, or the clocks went back and that hour came twice. It says which was used and what the other would be. Either moves the ascendant by up to a whole sign or more, so say so and resolve it before reading the houses. |
 
 A fluent reading built on a missing hour is the commonest way this craft is done badly. The fields
 exist so that cannot happen quietly.

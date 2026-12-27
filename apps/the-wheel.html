@@ -200,25 +200,22 @@ RETURN p.body, p.position, p.sign, p.house, p.retrograde, p.dailyMotion
 ORDER BY p.longitude</code></pre>
 
   <h3>Where the numbers come from</h3>
-  <p>Positions from <strong>astronomy-engine</strong>; houses, ascendant and the birthplace's
-  historical time zone from <strong>deepnatal</strong>. Both are bundled into the realm's handler, so
-  casting a chart needs no network at all. The two libraries compute positions independently and the
-  chart reports how far they disagreed &mdash; that is the <span class="mono">engines agree to</span>
-  chip, in arcminutes.</p>
+  <p>Positions from <strong>astronomy-engine</strong>, and the ascendant and houses worked out from its
+  sidereal time. The birthplace's historical clock comes from the <strong>IANA time zone
+  database</strong>. All of it is part of the realm's own code, so casting a chart needs no network at
+  all. The <strong>NASA audit</strong> is how to check it.</p>
 
   <h3>What the chips mean, and what an empty panel means</h3>
   <ul>
-    <li><strong>engines agree to N'</strong> &mdash; the worst disagreement between the two ephemerides,
-    in arcminutes. Under a few arcminutes changes nothing astrologically; it is shown because a tool
-    that hides its own error bars is asking to be trusted rather than checked.</li>
     <li><strong>no birth time</strong> &mdash; houses and ascendant are absent, so the Houses panel is
     empty and every planet's house is blank. That is the correct answer, not a failure.</li>
     <li><strong>whole-sign houses</strong> &mdash; Placidus is undefined inside the polar circles, so it
     was abandoned and the page says so. House positions there are a convention.</li>
     <li><strong>Moon's sign uncertain</strong> &mdash; with no birth time, the Moon moved far enough on
     the birth day to cross a sign, so its sign depends on the hour.</li>
-    <li><strong>zone in doubt</strong> &mdash; another IANA zone is defensible for those coordinates.
-    Resolve it before reading the houses.</li>
+    <li><strong>birth time in doubt</strong> &mdash; another IANA zone is defensible for those
+    coordinates, or the clocks went back and that hour came twice. The note says which was used and
+    what the other would be. Resolve it before reading the houses.</li>
     <li>An empty <strong>Transits</strong> panel means nothing is within orb today, which is rare but
     real. An empty <strong>NASA audit</strong> means you have not run it yet.</li>
   </ul>
@@ -460,15 +457,12 @@ ORDER BY p.longitude</code></pre>
     var c = state.chart;
     if (!c) { el("summary").innerHTML = '<div class="state">No chart.</div>'; return; }
     var chips = [];
-    if (c.enginesAgreeToArcmin !== null && c.enginesAgreeToArcmin !== undefined) {
-      chips.push('<span class="chip ok" title="Worst disagreement between the realm’s two independent ephemerides">engines agree to ' + escapeHtml(c.enginesAgreeToArcmin) + "′</span>");
-    }
     chips.push('<span class="chip">' + escapeHtml(c.houseSystem || "no houses") + "</span>");
     chips.push('<span class="chip">' + escapeHtml(c.moonPhase || "") + "</span>");
     if (!c.timeKnown) chips.push('<span class="chip warn">no birth time</span>');
     if (c.moonSignUncertain) chips.push('<span class="chip warn">Moon’s sign uncertain</span>');
     if (c.houseSystemDegraded) chips.push('<span class="chip warn">houses degraded</span>');
-    if (c.timeZoneDoubt) chips.push('<span class="chip warn">zone in doubt</span>');
+    if (c.timeZoneDoubt) chips.push('<span class="chip warn">birth time in doubt</span>');
 
     var line = "☉ <b>" + escapeHtml(c.sun) + "</b> · ☽ <b>" + escapeHtml(c.moon) + "</b>" +
       (c.rising ? " · ASC <b>" + escapeHtml(c.rising) + "</b>" : "");

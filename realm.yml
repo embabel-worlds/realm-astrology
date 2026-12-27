@@ -2,12 +2,13 @@ name: astrology
 description: |
   Natal charts, transits and the sky over anything you have a timestamp for.
 
-  The ephemeris is in the realm's own bundle, so a chart needs no network, no key
+  The ephemeris is part of the realm's own code, so a chart needs no network, no key
   and no account: positions from astronomy-engine, which agrees with NASA JPL
-  Horizons to under an arcsecond on a planet, and houses, ascendant and — the
-  thing that is actually hard — the birthplace's historical time zone from
-  deepnatal, which refuses to cast a chart rather than guess at a daylight-saving
-  hole or a pre-standard-time zone.
+  Horizons to under an arcsecond on Mars and a few on most of the rest, and houses
+  worked out from its sidereal time. The thing that is actually hard is the
+  birthplace's historical clock: that comes from the IANA time zone database, and a
+  birth is refused rather than guessed at when the clocks skipped it or when nothing
+  says which clock was kept.
 
   Everything is a Virtual Cypher hop from a pinned key, so a chart is a query
   and a REST call rather than only a page: pin a BirthMoment for the chart, its
@@ -16,14 +17,14 @@ description: |
   a failed build or a closed deal gets a sky over it.
 
   What makes it unusual is that it tells you how good it is. Every chart carries
-  how far its two independent ephemerides disagreed, whether Placidus had to be
-  abandoned for the latitude, whether another time zone is defensible for those
-  coordinates, and whether an unknown birth time leaves the Moon's sign
-  undecided. And VERIFIED_BY audits the arithmetic against NASA, live, for any
-  chart — so the numbers are checkable rather than merely confident.
+  whether Placidus had to be abandoned for the latitude, whether another time zone
+  or a repeated hour leaves the birth time in doubt, and whether an unknown birth
+  time leaves the Moon's sign undecided. And VERIFIED_BY audits the arithmetic
+  against NASA, live, for any chart — so the numbers are checkable rather than
+  merely confident.
 
   Keyless. Nothing to configure.
-version: 0.1.6
+version: 0.2.0
 
 # Experimental: the computation is verified against NASA and against astro-seek's published
 # charts, but the realm is new, nothing has been read in anger yet, and the astrologers' readings
@@ -32,9 +33,10 @@ maturity: experimental
 url: https://github.com/embabel-worlds/realm-astrology
 author: Rod Johnson
 
-# docker, not wasm: the ephemeris and the house engine are npm dependencies bundled into the
-# handler, and that is what makes a chart need no network.
-host: docker
+# The host builds wasm/handlers.ts when the realm is installed. The one calculation
+# library, small enough to run as WebAssembly, and the time zone history are source files beside it,
+# which is what makes a chart need no network.
+host: wasm
 # readChart and askAstrologer put a prompt to the owner's model. A host that runs the handlers
 # captured lets a handler do that only when the realm asks for the model here and the owner grants
 # it at install; without it every reading is refused before the prompt is sent.

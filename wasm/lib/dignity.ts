@@ -9,8 +9,8 @@
  * So the table lives here and the answer goes into the prompt as data. This is the same split the
  * rest of the realm makes: the facts are computed, the judgement is the model's.
  */
-import type { Chart, Placement } from "./chart.js";
-import type { Sign } from "./spec.js";
+import type { Chart, Placement } from "./chart.ts";
+import type { Sign } from "./spec.ts";
 
 interface Rulership {
   domicile: Sign[];

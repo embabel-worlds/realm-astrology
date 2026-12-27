@@ -4,5 +4,8 @@ node_modules/
 test-results/
 playwright-report/
 
+# The host builds this from wasm/handlers.ts when the realm is installed.
+dist/handlers.wasm*
+
 # Bytecode from the Python battery.
 __pycache__/

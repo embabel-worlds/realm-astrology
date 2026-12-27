@@ -6,8 +6,9 @@
  * the wrong answer can change the record.
  */
 import { describe, expect, it } from "vitest";
-import { applyExtraction, coerce, defaultsFor, extractionPrompt, parseJsonObject } from "../src/lib/metrics.js";
-import { bySlug, metricsOf, tierFor, type Metric, type Persona } from "../src/lib/personas.js";
+import { applyExtraction, coerce, defaultsFor, extractionPrompt, parseJsonObject } from "../wasm/lib/metrics.ts";
+import type { Metric, Persona } from "../wasm/lib/personas.ts";
+import { bySlug, metricsOf, tierFor } from "../wasm/lib/personas.ts";
 
 const astrid = () => bySlug("astrid") as Persona;
 const metric = (name: string): Metric => metricsOf(astrid()).find((m) => m.name === name)!;

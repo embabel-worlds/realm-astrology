@@ -1,5 +1,5 @@
 /*
- * Personas, loaded from what the build compiled.
+ * Personas, from what scripts/personas.mjs compiled.
  *
  * NOTHING HERE IS ABOUT ASTROLOGY. A persona is a world-level concept: a voice the assistant can
  * run as, with a slug that must be unique across the whole world. This realm happens to use four of
@@ -17,8 +17,7 @@
  * and leaves the brief here untouched: one slug, two people, depending on the surface. That is a
  * host gap, not a thing to paper over here, and it is filed as one.
  */
-import { readFileSync } from "node:fs";
-import * as path from "node:path";
+import { PERSONAS } from "../personas.ts";
 
 export interface Persona {
   /** The persona's directory name, and its slug across the world. */
@@ -38,7 +37,7 @@ export interface Persona {
    */
   objective: string | null;
   openingMove: string | null;
-  /** The metric sets this persona keeps, resolved from `metrics/` at build time. */
+  /** The metric sets this persona keeps, resolved from `notebook/` by scripts/personas.mjs. */
   metrics: MetricSet[];
   /** The LLM ROLE that extracts metric values. Never a model: the world decides which plays it. */
   extractionRole: string | null;
@@ -63,33 +62,7 @@ export interface MetricSet {
 /** Every metric across a persona's sets, which is the unit the extraction prompt works in. */
 export const metricsOf = (p: Persona): Metric[] => p.metrics.flatMap((s) => s.metrics);
 
-let cache: Persona[] | null = null;
-
-/*
- * The compiled personas, built by scripts/build.mjs into dist/data/ beside the handler — found
- * there from the bundle, and from the source tree (tests) via dist/.
- */
-function readData(file: string): unknown {
-  const tried: string[] = [];
-  for (const dir of [path.join(__dirname, "..", "data"), path.join(__dirname, "..", "..", "dist", "data")]) {
-    const p = path.join(dir, file);
-    tried.push(p);
-    try {
-      return JSON.parse(readFileSync(p, "utf8"));
-    } catch {
-      /* try the next */
-    }
-  }
-  throw new Error(
-    `Could not read ${file}. Looked in: ${tried.join(", ")}. Personas are compiled from ` +
-      `personalities/*/brief.yml by \`npm run build\` — run it before the tests.`,
-  );
-}
-
-export function personas(): Persona[] {
-  if (!cache) cache = readData("personas.json") as Persona[];
-  return cache;
-}
+export const personas = (): Persona[] => PERSONAS;
 
 export const bySlug = (slug: string): Persona | null =>
   personas().find((p) => p.slug === (slug ?? "").toLowerCase()) ?? null;

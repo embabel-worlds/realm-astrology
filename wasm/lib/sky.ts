@@ -1,17 +1,16 @@
 /*
  * The sky at an arbitrary instant, from astronomy-engine (MIT, no dependencies).
  *
- * deepnatal casts a BIRTH chart — a local date, a zone, a place. Transits and "the sky right
- * now" ask a different question: where is everything, seen from the Earth's centre, at this
- * instant? That is one call per body, and astronomy-engine is the same library deepnatal
- * cross-checks its own ephemeris against, so the two layers cannot drift apart.
+ * Where everything is, seen from the Earth's centre, at an instant. That is one call per body.
  *
  * Measured against NASA JPL Horizons for Mars at 1962-05-17 13:30 UTC: 21.3855 here against
  * Horizons' 21.3856574, a disagreement of 0.6 arcseconds. `verifyAgainstNasa` re-runs that
  * comparison live, for any chart, rather than asking anyone to take this comment on trust.
  */
-import { Body, Ecliptic, GeoVector, Illumination, MoonPhase } from "astronomy-engine";
-import { norm360 } from "./spec.js";
+import type { Body } from "astronomy-engine";
+import { engine } from "./engine.ts";
+import { plutoFrom } from "./pluto.ts";
+import { norm360 } from "./spec.ts";
 
 /* The classical set, in the order a chart is read: luminaries, then outward from the Sun. */
 export const BODIES = [
@@ -21,18 +20,28 @@ export const BODIES = [
 export type BodyName = (typeof BODIES)[number];
 
 const BODY: Record<BodyName, Body> = {
-  Sun: Body.Sun, Moon: Body.Moon, Mercury: Body.Mercury, Venus: Body.Venus, Mars: Body.Mars,
-  Jupiter: Body.Jupiter, Saturn: Body.Saturn, Uranus: Body.Uranus, Neptune: Body.Neptune, Pluto: Body.Pluto,
+  Sun: engine.Body.Sun, Moon: engine.Body.Moon, Mercury: engine.Body.Mercury, Venus: engine.Body.Venus, Mars: engine.Body.Mars,
+  Jupiter: engine.Body.Jupiter, Saturn: engine.Body.Saturn, Uranus: engine.Body.Uranus, Neptune: engine.Body.Neptune, Pluto: engine.Body.Pluto,
 };
 
-/** Apparent geocentric ecliptic longitude, degrees, true ecliptic of date — the astrologer's coordinate. */
-export function longitudeOf(body: BodyName, at: Date): number {
-  return norm360(Ecliptic(GeoVector(BODY[body], at, true)).elon);
+/* One position answers for the longitude, the latitude and the motion, so each is computed once. */
+const known = new Map<string, { elon: number; elat: number }>();
+
+function eclipticOf(body: BodyName, at: Date): { elon: number; elat: number } {
+  const key = `${body}${at.getTime()}`;
+  let found = known.get(key);
+  if (!found) {
+    if (known.size > 2000) known.clear();
+    found = engine.Ecliptic((body === "Pluto" ? plutoFrom(at) : null) ?? engine.GeoVector(BODY[body], at, true));
+    known.set(key, found);
+  }
+  return found;
 }
 
-export function latitudeOf(body: BodyName, at: Date): number {
-  return Ecliptic(GeoVector(BODY[body], at, true)).elat;
-}
+/** Apparent geocentric ecliptic longitude, degrees, true ecliptic of date — the astrologer's coordinate. */
+export const longitudeOf = (body: BodyName, at: Date): number => norm360(eclipticOf(body, at).elon);
+
+export const latitudeOf = (body: BodyName, at: Date): number => eclipticOf(body, at).elat;
 
 /*
  * Degrees of longitude per day, signed. Retrograde is not a property a body has, it is the sign
@@ -68,7 +77,7 @@ export interface SkyBody {
   retrograde: boolean;
 }
 
-export const skyAt = (at: Date): SkyBody[] =>
+export const skyOver = (at: Date): SkyBody[] =>
   BODIES.map((body) => ({
     body,
     longitude: longitudeOf(body, at),
@@ -89,8 +98,8 @@ export interface MoonState {
 }
 
 export function moonState(at: Date): MoonState {
-  const elongation = norm360(MoonPhase(at));
-  const illuminated = Illumination(Body.Moon, at).phase_fraction;
+  const elongation = norm360(engine.MoonPhase(at));
+  const illuminated = engine.Illumination(engine.Body.Moon, at).phase_fraction;
   return { elongation, illuminated, phase: phaseName(elongation) };
 }
 

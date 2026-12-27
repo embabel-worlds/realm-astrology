@@ -21,8 +21,7 @@
     "timeKnown": true,
     "houseSystemDegraded": null,
     "timeZoneDoubt": null,
-    "moonSignUncertain": false,
-    "enginesAgreeToArcmin": 0.311
+    "moonSignUncertain": false
    }
   ],
   "warnings": [],
@@ -1069,8 +1068,7 @@
     "timeKnown": false,
     "houseSystemDegraded": null,
     "timeZoneDoubt": null,
-    "moonSignUncertain": true,
-    "enginesAgreeToArcmin": 0.0
+    "moonSignUncertain": true
    }
   ],
   "warnings": [],

@@ -69,8 +69,7 @@
            c.timeKnown AS timeKnown,
            c.degradedReason AS houseSystemDegraded,
            c.tzAmbiguity AS timeZoneDoubt,
-           c.moonSignAmbiguous AS moonSignUncertain,
-           c.engineAgreementArcmin AS enginesAgreeToArcmin
+           c.moonSignAmbiguous AS moonSignUncertain
 
 - name: ChartPlacements
   description: >-
