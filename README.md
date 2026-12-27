@@ -184,7 +184,7 @@ under its own licences:
 | [circular-natal-horoscope-js](https://github.com/0xStarcat/CircularNatalHoroscopeJS), used by deepnatal | Unlicense |
 | the [Moshier ephemeris port](https://github.com/0xStarcat/Moshier-Ephemeris-JS) inside circular-natal-horoscope-js | GPL-3.0 |
 | [moment](https://github.com/moment/moment) and [moment-timezone](https://github.com/moment/moment-timezone), inside circular-natal-horoscope-js | MIT |
-| [tz-lookup](https://www.npmjs.com/package/tz-lookup), inside circular-natal-horoscope-js | CC0-1.0 |
+| [tz-lookup](https://www.npmjs.com/package/tz-lookup), inside circular-natal-horoscope-js | CC0-1.0; its map is made from [OpenStreetMap](https://www.openstreetmap.org/copyright) data, ODbL |
 
 Horizons output is public domain; Open-Meteo's gazetteer is CC BY 4.0.
 
