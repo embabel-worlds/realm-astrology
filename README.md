@@ -150,9 +150,6 @@ for `readChart`. A query over more is split into several calls.
 `dist/manifest.json` publishes each function's input and output. It is kept by hand, and a test
 holds it to the code.
 
-`swisseph` is deliberately not used: its licence is AGPL unless you buy a
-commercial grant, which is not a thing to put in a public realm.
-
 ## Verification
 
 `npm test` runs the battery, with no network:
@@ -204,9 +201,16 @@ npm install && npm run check
 
 ## Licence
 
-Apache-2.0. The library that computes positions and the map of time zones keep their own
-licences, in `wasm/vendor/LICENSES.txt`; Horizons output is
-public domain; Open-Meteo's gazetteer is CC BY 4.0.
+The realm's own code is Apache-2.0. It includes third-party code and data under their own licences,
+in full in `wasm/vendor/LICENSES.txt`:
+
+| Part | Licence |
+|---|---|
+| [astronomy-engine](https://github.com/cosinekitty/astronomy) | MIT |
+| [tz-lookup](https://www.npmjs.com/package/tz-lookup) | CC0-1.0; its map is made from [OpenStreetMap](https://www.openstreetmap.org/copyright) data, ODbL |
+| the births in `tests/fixtures/births.ts`, from [deepnatal](https://www.npmjs.com/package/deepnatal) | MIT |
+
+Horizons output is public domain; Open-Meteo's gazetteer is CC BY 4.0.
 
 Astrology has no known mechanism and no reliable evidence behind it. This realm computes a
 real configuration of the heavens to arcsecond accuracy and reads a symbolic tradition over
