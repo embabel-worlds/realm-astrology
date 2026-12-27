@@ -71,8 +71,8 @@ export function parseTransitDay(raw: string): TransitDay {
 }
 
 /*
- * The 12 signs, and where a longitude falls. deepnatal names signs in lower case; these are the
- * names a reader expects to see, so the conversion happens once, here.
+ * The 12 signs, and where a longitude falls. These are the names a reader
+ * expects to see.
  */
 export const SIGNS = [
   "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
@@ -98,9 +98,6 @@ export function position(longitude: number): string {
 }
 
 export const norm360 = (x: number): number => ((x % 360) + 360) % 360;
-
-/** Title case for the names deepnatal returns in lower case: `sun`, `north node`. */
-export const titleCase = (s: string): string => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
 /*
  * `<birth key>#<astrologer>#<natal|YYYY-MM-DD>` — one reading, by one reader, of one chart.

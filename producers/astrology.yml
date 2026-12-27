@@ -7,13 +7,17 @@
 # The computing producers cache `immutable`. That is not a guess about volatility: a chart is a
 # deterministic function of an instant and a place, so the answer for a key is the same answer
 # forever, and the cache is pure saving. There is nothing to invalidate.
+#
+# `maxKeysPerCall` is what fits in the 90 seconds a call has, the same number the function itself
+# holds to (wasm/lib/limits.ts). A query over more keys makes several calls.
 
-# ── Computed in the realm's own bundle: no network, no key, no rate limit ──────────────────────
+# ── Computed in the realm's own code: no network, no key, no rate limit ──────────────────────
 
 - name: natalChart
   kind: remote
   operation: natalChart
   keyArg: specs
+  maxKeysPerCall: 20
   records: "$[*]"
   # Filters nothing. One chart cast produces every body, every cusp and every aspect at once, so
   # there is no narrower fetch to ask for; the graph does the filtering, correctly.
@@ -24,6 +28,7 @@
   kind: remote
   operation: placements
   keyArg: specs
+  maxKeysPerCall: 4
   records: "$[*]"
   # Filters nothing. One chart cast produces every body, every cusp and every aspect at once, so
   # there is no narrower fetch to ask for; the graph does the filtering, correctly.
@@ -34,6 +39,7 @@
   kind: remote
   operation: aspects
   keyArg: specs
+  maxKeysPerCall: 4
   records: "$[*]"
   # Filters nothing. One chart cast produces every body, every cusp and every aspect at once, so
   # there is no narrower fetch to ask for; the graph does the filtering, correctly.
@@ -45,6 +51,7 @@
   kind: remote
   operation: houseCusps
   keyArg: specs
+  maxKeysPerCall: 40
   records: "$[*]"
   # Filters nothing. One chart cast produces every body, every cusp and every aspect at once, so
   # there is no narrower fetch to ask for; the graph does the filtering, correctly.
@@ -55,6 +62,7 @@
   kind: remote
   operation: transits
   keyArg: specs
+  maxKeysPerCall: 2
   records: "$[*]"
   # Filters nothing. One chart cast produces every body, every cusp and every aspect at once, so
   # there is no narrower fetch to ask for; the graph does the filtering, correctly.
@@ -67,6 +75,7 @@
   kind: remote
   operation: skyAt
   keyArg: instants
+  maxKeysPerCall: 4
   records: "$[*]"
   # Filters nothing. One chart cast produces every body, every cusp and every aspect at once, so
   # there is no narrower fetch to ask for; the graph does the filtering, correctly.
@@ -101,6 +110,7 @@
   kind: remote
   operation: verifyAgainstNasa
   keyArg: specs
+  maxKeysPerCall: 2
   records: "$[*]"
   args:
     # The one pushdown in the realm that buys anything: `WHERE c.body = 'Mars'` is rendered here
@@ -128,6 +138,8 @@
   kind: remote
   operation: readChart
   keyArg: specs
+  # One reading a call: each waits on the model, and a call has 90 seconds.
+  maxKeysPerCall: 1
   records: "$[*]"
   args:
     role: best

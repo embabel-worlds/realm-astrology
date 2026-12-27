@@ -6,10 +6,15 @@
     "lib": ["ES2022"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
-    "esModuleInterop": true,
     "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    // The host strips types and compiles nothing, so an enum, a namespace or a parameter
+    // property is an error here too.
+    "erasableSyntaxOnly": true,
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["src", "tests"]
+  "include": ["wasm", "tests"]
 }

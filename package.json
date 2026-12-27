@@ -1,24 +1,29 @@
 {
   "name": "realm-astrology",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "private": true,
+  "type": "module",
   "description": "Natal charts, transits and the astrologers who read them, as an Embabel realm",
   "license": "Apache-2.0",
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "npm run personas && tsc --noEmit",
     "test": "vitest run",
-    "build": "node scripts/build.mjs && embabel-build-manifest",
-    "check": "npm run typecheck && npm run build && npm test && npm run test:app",
+    "test:nasa": "HORIZONS_LIVE=1 vitest run",
+    "personas": "node scripts/personas.mjs",
+    "engine": "node scripts/engine.mjs",
+    "zones": "node scripts/zones.mjs",
+    "pluto": "node scripts/pluto.mjs",
+    "check": "npm run typecheck && npm test && npm run test:app",
     "test:app": "playwright test"
   },
   "dependencies": {
     "astronomy-engine": "2.1.19",
-    "deepnatal": "0.1.3"
+    "tz-lookup": "6.1.25"
   },
   "devDependencies": {
-    "@embabel/runtime-types": "github:embabel-worlds/runtime-types#v0.0.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^20.0.0",
+    "ajv": "^8.20.0",
     "esbuild": "^0.25.0",
     "typescript": "^5.4.0",
     "vitest": "^3.2.7",

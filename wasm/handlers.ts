@@ -1,15 +1,20 @@
-import type { GenericGatewayContext } from "@embabel/runtime-types";
-import { chartOf, houseOf, type Chart } from "../lib/chart.js";
-import { arcseconds, horizonsArgs, HORIZONS_ID, parseHorizons } from "../lib/horizons.js";
-import { moonState, skyAt as sky, BODIES } from "../lib/sky.js";
-import { natalAspects, transitsOf } from "../lib/transits.js";
-import { bySlug, personas, slugs, tierFor, type Persona } from "../lib/personas.js";
-import { conditionTable, sectBlock, sectOf } from "../lib/dignity.js";
-import {
-  applyExtraction, currentBlock, defaultsFor, extractionPrompt, parseJsonObject,
-  type MetricValues,
-} from "../lib/metrics.js";
-import { degreeInSign, parseMoment, parseReadingKey, parseTransitDay, position, signOf } from "../lib/spec.js";
+import type { Chart } from "./lib/chart.ts";
+import type { Persona } from "./lib/personas.ts";
+import type { MetricValues } from "./lib/metrics.ts";
+import { chartOf, houseOf } from "./lib/chart.ts";
+import { arcseconds, horizonsArgs, HORIZONS_ID, parseHorizons } from "./lib/horizons.ts";
+import { listFor } from "./lib/limits.ts";
+import { longitudeOf, moonState, skyOver, BODIES } from "./lib/sky.ts";
+import { natalAspects, transitsOf } from "./lib/transits.ts";
+import { bySlug, personas, slugs, tierFor } from "./lib/personas.ts";
+import { conditionTable, sectBlock, sectOf } from "./lib/dignity.ts";
+import { applyExtraction, currentBlock, defaultsFor, extractionPrompt, parseJsonObject } from "./lib/metrics.ts";
+import { degreeInSign, parseMoment, parseReadingKey, parseTransitDay, position, signOf } from "./lib/spec.ts";
+
+/** What the host hands a verb beside its input: the gateway, which each verb reads as the slice it uses. */
+interface VerbContext {
+  gateway: object;
+}
 
 /*
  * The realm's verbs. Six compute — a chart, its placements, its aspects, its houses, the sky at
@@ -17,8 +22,9 @@ import { degreeInSign, parseMoment, parseReadingKey, parseTransitDay, position, 
  * the coordinates and zone a chart needs, one asks NASA whether the computed positions are right.
  *
  * Every verb is also a producer, so each is one Virtual Cypher hop from a pinned key. Each takes
- * a list and returns a flat list of records, every record carrying the key it was computed for:
- * that is what lets one query ask for forty charts and get them in one call.
+ * a list and returns a flat list of records, every record carrying the key it was computed for,
+ * so one query can ask for many charts. How many fit in one call is in lib/limits.ts: a longer list
+ * is refused, and a query over more is split into several calls by the producer.
  *
  * Nothing here interprets anything. A sign is where a body is, not what it means. The meaning is
  * `readChart`, which asks a model with the astrology skill attached, and which is deliberately a
@@ -27,8 +33,8 @@ import { degreeInSign, parseMoment, parseReadingKey, parseTransitDay, position, 
  */
 
 /** Charts are cast once per key; a key with a bad shape is refused rather than guessed at. */
-const chartsFor = (specs: string[] | undefined): Chart[] =>
-  (specs ?? []).map((s) => chartOf(parseMoment(s)));
+const chartsFor = (verb: Parameters<typeof listFor>[0], specs: string[] | undefined): Chart[] =>
+  listFor(verb, specs).map((s) => chartOf(parseMoment(s)));
 
 /*
  * A record as the code builds it, where a field with no value is null: every optional field of
@@ -66,10 +72,7 @@ export interface NatalChartRecord {
   /** Non-null when Placidus was abandoned for the latitude. Belongs in front of the reader. */
   degradedReason?: string;
   ascendantUnstable: boolean;
-  /** How far this realm's two ephemerides disagreed, arcminutes. Its own accuracy, as data. */
-  engineAgreementArcmin?: number;
-  crossCheckMaxArcmin?: number;
-  /** A defensible alternative zone for these coordinates, where one exists. */
+  /** Another defensible reading of the birth time: a second zone, or an hour the clocks repeated. */
   tzAmbiguity?: string;
   moonUncertaintyDegrees?: number;
   moonSignAmbiguous: boolean;
@@ -79,15 +82,15 @@ export interface NatalChartRecord {
 
 /** One chart per birth moment: the signs, the angles, and what the chart cannot say. */
 export async function natalChart(
-  _ctx: GenericGatewayContext,
   args: { specs: string[] },
+  _ctx: VerbContext,
 ): Promise<NatalChartRecord[]> {
-  return wire<NatalChartRecord>(chartsFor(args.specs).map((c) => ({
+  return wire<NatalChartRecord>(chartsFor("natalChart", args.specs).map((c) => ({
     spec: c.spec,
     utc: c.utc.toISOString(),
     timeKnown: c.timeKnown,
-    sunSign: signOf(c.placements.find((p) => p.body === "Sun")!.longitude),
-    moonSign: signOf(c.placements.find((p) => p.body === "Moon")!.longitude),
+    sunSign: signOf(longitudeOf("Sun", c.utc)),
+    moonSign: signOf(longitudeOf("Moon", c.utc)),
     risingSign: c.ascendant === null ? null : signOf(c.ascendant),
     ascendant: c.ascendant === null ? null : position(c.ascendant),
     midheaven: c.midheaven === null ? null : position(c.midheaven),
@@ -98,8 +101,6 @@ export async function natalChart(
     moonIlluminated: Number(c.moon.illuminated.toFixed(4)),
     degradedReason: c.degradedReason,
     ascendantUnstable: c.ascendantUnstable,
-    engineAgreementArcmin: c.engineAgreementArcmin,
-    crossCheckMaxArcmin: c.crossCheckMaxArcmin,
     tzAmbiguity: c.tzAmbiguity,
     moonUncertaintyDegrees: c.moonUncertaintyDegrees,
     moonSignAmbiguous: c.moonSignAmbiguous,
@@ -123,10 +124,10 @@ export interface PlacementRecord {
 
 /** Every body in every chart: sign, degree, house and whether it was retrograde. */
 export async function placements(
-  _ctx: GenericGatewayContext,
   args: { specs: string[] },
+  _ctx: VerbContext,
 ): Promise<PlacementRecord[]> {
-  return wire<PlacementRecord>(chartsFor(args.specs).flatMap((c) =>
+  return wire<PlacementRecord>(chartsFor("placements", args.specs).flatMap((c) =>
     c.placements.map((p) => ({
       placementId: `${c.spec}|${p.body}`,
       spec: c.spec,
@@ -160,10 +161,10 @@ export interface AspectRecord {
 
 /** The chart talking to itself: every pair of points standing at one of the read angles. */
 export async function aspects(
-  _ctx: GenericGatewayContext,
   args: { specs: string[] },
+  _ctx: VerbContext,
 ): Promise<AspectRecord[]> {
-  return wire<AspectRecord>(chartsFor(args.specs).flatMap((c) =>
+  return wire<AspectRecord>(chartsFor("aspects", args.specs).flatMap((c) =>
     natalAspects(c).map((a) => ({
       aspectId: `${c.spec}|${a.transiting}-${a.aspect}-${a.natal}`,
       spec: c.spec,
@@ -195,11 +196,11 @@ export interface HouseCuspRecord {
 
 /** The twelve cusps. A chart cast without a birth time has none, and returns nothing. */
 export async function houseCusps(
-  _ctx: GenericGatewayContext,
   args: { specs: string[] },
+  _ctx: VerbContext,
 ): Promise<HouseCuspRecord[]> {
   const out: Built<HouseCuspRecord>[] = [];
-  for (const c of chartsFor(args.specs)) {
+  for (const c of chartsFor("houseCusps", args.specs)) {
     for (let i = 0; i < c.cusps.length; i++) {
       const lon = c.cusps[i] as number;
       const next = c.cusps[(i + 1) % 12] as number;
@@ -243,11 +244,11 @@ export interface TransitRecord {
  * the Moon — the only fast-moving body — can be from its daily mean.
  */
 export async function transits(
-  _ctx: GenericGatewayContext,
   args: { specs: string[] },
+  _ctx: VerbContext,
 ): Promise<TransitRecord[]> {
   const out: Built<TransitRecord>[] = [];
-  for (const raw of args.specs ?? []) {
+  for (const raw of listFor("transits", args.specs)) {
     const day = parseTransitDay(raw);
     const chart = chartOf(day.moment);
     const at = new Date(`${day.on}T12:00:00Z`);
@@ -294,16 +295,16 @@ export interface SkyPositionRecord {
  * invoice, a conversation — has a sky over it, and this verb is how that sky is fetched.
  */
 export async function skyAt(
-  _ctx: GenericGatewayContext,
   args: { instants: string[] },
+  _ctx: VerbContext,
 ): Promise<SkyPositionRecord[]> {
   const out: Built<SkyPositionRecord>[] = [];
-  for (const raw of args.instants ?? []) {
+  for (const raw of listFor("skyAt", args.instants)) {
     const instant = raw.trim();
     const at = new Date(instant);
     if (Number.isNaN(at.getTime())) throw new Error(`Not an instant: ${instant}. Expected ISO 8601, e.g. 2026-10-02T21:00:00Z.`);
     const moon = moonState(at);
-    for (const b of sky(at)) {
+    for (const b of skyOver(at)) {
       out.push({
         positionId: `${instant}|${b.body}`,
         instant,
@@ -358,10 +359,10 @@ export interface BirthplaceRecord {
  * the biggest silently would cast the wrong chart for anyone born in Arkansas. The caller chooses.
  */
 export async function resolveBirthplace(
-  ctx: GenericGatewayContext,
   args: { names: string[]; count?: number },
+  ctx: VerbContext,
 ): Promise<BirthplaceRecord[]> {
-  const api = (ctx as unknown as GeocodingGateway).openMeteoGeocoding;
+  const api = (ctx.gateway as GeocodingGateway).openMeteoGeocoding;
   const count = Math.min(Math.max(args.count ?? 5, 1), 20);
   const out: Built<BirthplaceRecord>[] = [];
   for (const raw of args.names ?? []) {
@@ -426,10 +427,10 @@ export interface NasaCheckRecord {
 const TOLERANCE_ARCSEC = 60;
 
 export async function verifyAgainstNasa(
-  ctx: GenericGatewayContext,
   args: { specs: string[]; bodies?: string[] | string },
+  ctx: VerbContext,
 ): Promise<NasaCheckRecord[]> {
-  const api = (ctx as unknown as HorizonsGateway).nasaHorizons;
+  const api = (ctx.gateway as HorizonsGateway).nasaHorizons;
   /*
    * `bodies` arrives through the producer's pushdown — `WHERE c.body = 'Mars'` rendered into the
    * `{filters}` slot — so it may be a list, a bare string, or the unrendered placeholder itself
@@ -440,7 +441,7 @@ export async function verifyAgainstNasa(
   const wanted = asked.filter((b) => b in HORIZONS_ID);
   const bodies = wanted.length ? wanted : [...BODIES];
   const out: Built<NasaCheckRecord>[] = [];
-  for (const chart of chartsFor(args.specs)) {
+  for (const chart of chartsFor("verifyAgainstNasa", args.specs)) {
     for (const body of bodies) {
       const ours = chart.placements.find((p) => p.body === body);
       if (!ours) continue;
@@ -494,8 +495,8 @@ export interface BirthSpecRecord {
  * is the one place a reader's zone could quietly be substituted for the birthplace's.
  */
 export async function birthSpec(
-  _ctx: GenericGatewayContext,
   args: { births: { date: string; time?: string | null; latitude: number; longitude: number; timeZone: string }[] },
+  _ctx: VerbContext,
 ): Promise<BirthSpecRecord[]> {
   return wire<BirthSpecRecord>((args.births ?? []).map((b) => {
     const when = b.time ? `${b.date}T${b.time}` : b.date;
@@ -516,6 +517,13 @@ export async function birthSpec(
 
 interface AiGateway {
   ai: { complete(a: { prompt: string; role?: string; skills?: string[] }): Promise<unknown> };
+}
+
+/** The words of a model's answer: a string, or the `{ text, truncated }` a captured handler is given. */
+function textOf(answer: unknown): string {
+  if (typeof answer === "string") return answer;
+  const text = (answer as { text?: unknown } | null | undefined)?.text;
+  return typeof text === "string" ? text : JSON.stringify(answer);
 }
 
 /*
@@ -541,13 +549,13 @@ interface StoreGateway {
 
 const conversationKey = (persona: string, conversation: string) => `${persona}|${conversation}`;
 
-async function loadMetrics(ctx: GenericGatewayContext, who: Persona, conversation: string): Promise<{ values: MetricValues; turns: number; id: string | null; error: string | null }> {
-  const store = ctx as unknown as StoreGateway;
+async function loadMetrics(ctx: VerbContext, who: Persona, conversation: string): Promise<{ values: MetricValues; turns: number; id: string | null; error: string | null }> {
+  const store = ctx.gateway as StoreGateway;
   const key = conversationKey(who.slug, conversation);
   const fresh = { values: defaultsFor(who), turns: 0, id: null as string | null, error: null as string | null };
   try {
     const res = (await store.kg.query({
-      cypher: "MATCH (m:ConversationMetrics {conversationKey: $key}) RETURN m.id AS id, m.values AS values, m.turns AS turns",
+      cypher: "MATCH (m:ConversationMetrics {conversationKey: $key}) RETURN m.id AS id, m.values AS values, m.turns AS turns LIMIT 1",
       params: { key },
     })) as { rows?: { id?: string; values?: string; turns?: number }[] };
     const row = res?.rows?.[0];
@@ -565,10 +573,10 @@ async function loadMetrics(ctx: GenericGatewayContext, who: Persona, conversatio
 }
 
 async function saveMetrics(
-  ctx: GenericGatewayContext, who: Persona, conversation: string,
+  ctx: VerbContext, who: Persona, conversation: string,
   values: MetricValues, turns: number, id: string | null,
 ): Promise<string | null> {
-  const store = ctx as unknown as StoreGateway;
+  const store = ctx.gateway as StoreGateway;
   const key = conversationKey(who.slug, conversation);
   const entry = {
     type: "ConversationMetrics",
@@ -625,12 +633,12 @@ export interface ReadingRecord {
  * plays a role is the world's decision, not this realm's.
  */
 export async function readChart(
-  ctx: GenericGatewayContext,
   args: { specs: string[]; role?: string },
+  ctx: VerbContext,
 ): Promise<ReadingRecord[]> {
-  const ai = (ctx as unknown as AiGateway).ai;
+  const ai = (ctx.gateway as AiGateway).ai;
   const out: Built<ReadingRecord>[] = [];
-  for (const raw of args.specs ?? []) {
+  for (const raw of listFor("readChart", args.specs)) {
     const key = parseReadingKey(raw);
     const who = bySlug(key.astrologer);
     if (!who) {
@@ -646,7 +654,7 @@ export async function readChart(
       skills: ["astrology-reading"],
       ...(args.role ? { role: args.role } : {}),
     });
-    const reading = (typeof answer === "string" ? answer : JSON.stringify(answer)).trim();
+    const reading = textOf(answer).trim();
     out.push({
       readingId: key.spec,
       spec: key.spec,
@@ -718,9 +726,7 @@ function readingPrompt(
 Read the chart below. It has already been computed, so do not recompute anything and do not
 introduce a placement that is not here.
 
-On accuracy, state only what this prompt gives you. The realm's two independent ephemerides
-disagree here by ${chart.engineAgreementArcmin ?? "an unreported amount"} arcminutes at worst. A
-live audit against NASA JPL Horizons is available in this world as the VERIFIED_BY hop, but it HAS
+On accuracy, state only what this prompt gives you, which is no figure at all. A live audit against NASA JPL Horizons is available in this world as the VERIFIED_BY hop, but it HAS
 NOT been run for this chart, so you do not have a NASA figure and must not quote one. Saying "to
 within a tenth of an arcsecond" when nobody measured it is exactly the failure this realm exists to
 avoid.
@@ -803,7 +809,6 @@ const MAX_TURNS = 8;
 const MAX_QUESTION = 2000;
 
 export async function askAstrologer(
-  ctx: GenericGatewayContext,
   args: {
     chartSpec: string;
     astrologer: string;
@@ -818,6 +823,7 @@ export async function askAstrologer(
     conversation?: string;
     role?: string;
   },
+  ctx: VerbContext,
 ): Promise<AnswerRecord> {
   const who = bySlug(args.astrologer);
   if (!who) {
@@ -850,7 +856,7 @@ export async function askAstrologer(
    */
   const dayOf = on ? new Date(`${on}T12:00:00Z`) : null;
   const daySky = dayOf
-    ? sky(dayOf)
+    ? skyOver(dayOf)
         .map((b) => {
           const h = houseOf(b.longitude, chart.cusps);
           return `  ${b.body.padEnd(8)} ${position(b.longitude).padEnd(18)} ${
@@ -882,13 +888,13 @@ export async function askAstrologer(
   let problem: string | null = loaded?.error ?? null;
   if (keeps && loaded) {
     try {
-      const emitted = await (ctx as unknown as AiGateway).ai.complete({
+      const emitted = await (ctx.gateway as AiGateway).ai.complete({
         prompt: extractionPrompt(who, loaded.values, said, question),
         ...(tierFor(who.extractionRole) ? { role: tierFor(who.extractionRole) as string } : {}),
       });
       values = applyExtraction(
         who, loaded.values,
-        parseJsonObject(typeof emitted === "string" ? emitted : JSON.stringify(emitted)),
+        parseJsonObject(textOf(emitted)),
       );
       problem = (await saveMetrics(ctx, who, conversation as string, values, loaded.turns + 1, loaded.id)) ?? problem;
     } catch (e) {
@@ -930,7 +936,7 @@ ask something the chart cannot answer, say which field is missing rather than es
 Chart cast for ${chart.utc.toISOString()} UTC. Houses: ${chart.houseSystem ?? "none, no birth time"}.
 ${chart.ascendant === null ? "No ascendant or midheaven: the birth time is unknown." : `Ascendant ${position(chart.ascendant)}; Midheaven ${position(chart.midheaven as number)}.`}
 Moon phase: ${chart.moon.phase}, ${(chart.moon.illuminated * 100).toFixed(0)}% lit.
-The realm's two ephemerides disagree here by ${chart.engineAgreementArcmin ?? "an unreported amount"} arcminutes at worst; you have no NASA figure, so do not quote one.
+You have no figure for how accurate these positions are, NASA's or any other, so do not quote one.
 
 SECT, computed. Do not contradict this, and do not re-derive it:
 ${sectBlock(sect)}
@@ -964,13 +970,13 @@ matters most and leave the rest out.
 Report what the tradition holds; never claim the chart causes or predicts anything, and never give
 medical, legal or financial advice however it is asked for.`;
 
-  const answer = await (ctx as unknown as AiGateway).ai.complete({
+  const answer = await (ctx.gateway as AiGateway).ai.complete({
     prompt,
     skills: ["astrology-reading"],
     ...(args.role ? { role: args.role } : {}),
   });
 
-  const reply = (typeof answer === "string" ? answer : JSON.stringify(answer)).trim();
+  const reply = textOf(answer).trim();
 
   return wire<AnswerRecord>([{
     chartSpec: chart.spec,
@@ -1008,8 +1014,8 @@ export interface AstrologerRecord {
  * says the default lives. No surface repeats the name.
  */
 export async function astrologers(
-  _ctx: GenericGatewayContext,
   _args: Record<string, never>,
+  _ctx: VerbContext,
 ): Promise<AstrologerRecord[]> {
   return personas().map(({ slug, name, tagline, isDefault }) => ({ slug, name, tagline, isDefault }));
 }

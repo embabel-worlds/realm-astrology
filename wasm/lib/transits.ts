@@ -9,10 +9,12 @@
  * to the ascendant as among the most consequential, and a chart cast without a birth time has no
  * angles to read. A transit list for an unknown-time birth is therefore shorter, and honest about it.
  */
-import { aspectBetween, applying, type Hit } from "./aspects.js";
-import type { Chart, Placement } from "./chart.js";
-import { skyAt, type SkyBody } from "./sky.js";
-import { position, signOf } from "./spec.js";
+import type { Hit } from "./aspects.ts";
+import type { SkyBody } from "./sky.ts";
+import { aspectBetween, applying } from "./aspects.ts";
+import type { Chart, Placement } from "./chart.ts";
+import { skyOver } from "./sky.ts";
+import { position, signOf } from "./spec.ts";
 
 export interface Transit {
   transiting: string;
@@ -55,7 +57,7 @@ function targets(chart: Chart): Target[] {
 }
 
 export function transitsOf(chart: Chart, at: Date, houseOf: (lon: number) => number | null): Transit[] {
-  const sky: SkyBody[] = skyAt(at);
+  const sky: SkyBody[] = skyOver(at);
   const out: Transit[] = [];
   for (const t of sky) {
     for (const n of targets(chart)) {

@@ -1,13 +1,13 @@
 /*
- * Personas are authored as YAML under personalities/ and compiled into dist/data/personas.json by
- * the build. These tests hold the compiled artifact to the authored files, because the two can
- * drift and nothing else would notice: a brief edited and not rebuilt ships the old prose.
+ * Personas are authored as YAML under personalities/ and compiled into wasm/personas.ts by
+ * scripts/personas.mjs. These tests hold the compiled artifact to the authored files, because the two can
+ * drift and nothing else would notice: a brief edited and not compiled ships the old prose.
  */
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { bySlug, defaultPersona, personas, slugs } from "../src/lib/personas.js";
+import { bySlug, defaultPersona, personas, slugs } from "../wasm/lib/personas.ts";
 
 const root = join(import.meta.dirname, "..");
 const PERSONA_DIR = join(root, "personalities");
@@ -95,7 +95,7 @@ describe("a persona is a world concept, not an astrology one", () => {
   });
 
   it("the module names nothing after this realm", () => {
-    const src = readFileSync(join(root, "src", "lib", "personas.ts"), "utf8");
+    const src = readFileSync(join(root, "wasm", "lib", "personas.ts"), "utf8");
     const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
     for (const word of ["Astrologer", "astrolog", "chart", "zodiac"]) {
       expect(code.toLowerCase(), `persona module mentions ${word} outside a comment`)

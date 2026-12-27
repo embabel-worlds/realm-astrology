@@ -5,14 +5,14 @@
  * This is computed here rather than taken from a library because it is arithmetic over a table
  * of nine angles — an angular difference and a lookup, not a format anybody has to parse. The
  * table is the part that carries judgement, so it is declared as data and the orbs are stated
- * rather than buried in conditionals. deepnatal computes no aspects, and the orb a reading
- * should use is a choice an astrologer makes, not a constant a library should make for them.
+ * rather than buried in conditionals. The orb a reading should use is a choice an astrologer makes,
+ * not a constant a library should make for them.
  *
  * The orbs below are the common modern-traditional compromise: wide for the Ptolemaic five,
  * tight for the minor angles, and wider again when a luminary is involved, because the Sun and
  * Moon are given more room by almost every school.
  */
-import { signedArc } from "./sky.js";
+import { signedArc } from "./sky.ts";
 
 export interface AspectKind {
   name: string;

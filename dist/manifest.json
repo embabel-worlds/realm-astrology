@@ -1,6 +1,5 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-24T21:11:52.817Z",
   "entries": [
     {
       "namespace": "astrology",
@@ -429,12 +428,6 @@
             },
             "ascendantUnstable": {
               "type": "boolean"
-            },
-            "engineAgreementArcmin": {
-              "type": "number"
-            },
-            "crossCheckMaxArcmin": {
-              "type": "number"
             },
             "tzAmbiguity": {
               "type": "string"

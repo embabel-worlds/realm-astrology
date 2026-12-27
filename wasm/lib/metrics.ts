@@ -12,8 +12,8 @@
  * not the design — it means values live wherever the caller puts them, which for the app is the
  * page's own thread state, and they are gone when the page is closed.
  */
-import type { Metric, Persona } from "./personas.js";
-import { metricsOf } from "./personas.js";
+import type { Metric, Persona } from "./personas.ts";
+import { metricsOf } from "./personas.ts";
 
 export type MetricValue = number | string | boolean;
 export type MetricValues = Record<string, MetricValue>;

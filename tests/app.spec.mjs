@@ -141,8 +141,6 @@ test("the summary states the chart and its own accuracy", async ({ page }) => {
   await expect(sum).toContainText(chart.moon);
   await expect(sum).toContainText(chart.rising);
   await expect(sum).toContainText(chart.ascendant);
-  /* The engine-agreement chip is the realm's own error bar and must be on the page. */
-  await expect(sum).toContainText(String(chart.enginesAgreeToArcmin));
   await expect(sum).toContainText(chart.houseSystem);
 });
 
@@ -283,7 +281,7 @@ test("a failed chart renders an error, not an empty wheel", async ({ page }) => 
 });
 
 test("the caveats a reader is handed come back in English", async ({ page }) => {
-  /* The house engine states its own degradation in Chinese; nothing localised may reach the page. */
+  /* A library's own message once reached the page in Chinese; nothing localised may. */
   await open(page, {
     CastChart: Object.assign({}, fixtures.CastChart, {
       data: [Object.assign({}, fixtures.CastChart.data[0], {
@@ -297,6 +295,17 @@ test("the caveats a reader is handed come back in English", async ({ page }) => 
   await expect(caveats).toContainText("78.22");
   const text = await caveats.textContent();
   expect(text).not.toMatch(/[　-鿿＀-￯]/);
+});
+
+test("a birth in an hour the clocks repeated is flagged, with what the chart says of it", async ({ page }) => {
+  const said = "The birth time is ambiguous: the clocks went back that day, so 01:30 on 2026-10-25 came twice in Europe/London.";
+  await open(page, {
+    CastChart: Object.assign({}, fixtures.CastChart, {
+      data: [Object.assign({}, fixtures.CastChart.data[0], { timeZoneDoubt: said })],
+    }),
+  });
+  await expect(page.locator("#summary .chip.warn")).toHaveText("birth time in doubt");
+  await expect(page.locator("#caveats")).toContainText(said);
 });
 
 test("an interaction during a slow call still lands", async ({ page }) => {
