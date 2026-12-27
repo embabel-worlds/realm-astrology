@@ -175,8 +175,17 @@ npm install && npm run check
 
 ## Licence
 
-Apache-2.0. Positions and house computation from MIT-licensed libraries; Horizons output is
-public domain; Open-Meteo's gazetteer is CC BY 4.0.
+The realm's own code is Apache-2.0. The built handler in `dist/` also contains third-party code
+under its own licences:
+
+| Package | Licence |
+|---|---|
+| [astronomy-engine](https://github.com/cosinekitty/astronomy) | MIT |
+| [deepnatal](https://github.com/breezefeng/deepnatal) | MIT |
+| [circular-natal-horoscope-js](https://github.com/0xStarcat/CircularNatalHoroscopeJS), used by deepnatal | Unlicense |
+| the [Moshier ephemeris port](https://github.com/0xStarcat/Moshier-Ephemeris-JS) inside circular-natal-horoscope-js | GPL-3.0 |
+
+Horizons output is public domain; Open-Meteo's gazetteer is CC BY 4.0.
 
 Astrology has no known mechanism and no reliable evidence behind it. This realm computes a
 real configuration of the heavens to arcsecond accuracy and reads a symbolic tradition over
