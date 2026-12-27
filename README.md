@@ -123,13 +123,12 @@ stack could not.
 | | |
 |---|---|
 | positions | [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT) — 0.66″ from NASA on a planet |
-| houses, zones | [deepnatal](https://github.com/breezefeng/deepnatal) (MIT) — Placidus, historical time zones, and a refusal where the data will not bear a chart |
+| houses, zones | [deepnatal](https://www.npmjs.com/package/deepnatal) (MIT) — Placidus, historical time zones, and a refusal where the data will not bear a chart |
 | birthplaces | [Open-Meteo geocoding](https://open-meteo.com/) (CC BY 4.0) — keyless, and returns the IANA zone |
 | the audit | [NASA JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) — public domain |
 
 Both ephemerides are bundled into the handler, so casting a chart needs no network, no key
-and no account. `swisseph` is deliberately not used: its licence is AGPL unless you buy a
-commercial grant, which is not a thing to put in a public realm.
+and no account.
 
 ## Verification
 
@@ -181,9 +180,11 @@ under its own licences:
 | Package | Licence |
 |---|---|
 | [astronomy-engine](https://github.com/cosinekitty/astronomy) | MIT |
-| [deepnatal](https://github.com/breezefeng/deepnatal) | MIT |
+| [deepnatal](https://www.npmjs.com/package/deepnatal) | MIT |
 | [circular-natal-horoscope-js](https://github.com/0xStarcat/CircularNatalHoroscopeJS), used by deepnatal | Unlicense |
 | the [Moshier ephemeris port](https://github.com/0xStarcat/Moshier-Ephemeris-JS) inside circular-natal-horoscope-js | GPL-3.0 |
+| [moment](https://github.com/moment/moment) and [moment-timezone](https://github.com/moment/moment-timezone), inside circular-natal-horoscope-js | MIT |
+| [tz-lookup](https://www.npmjs.com/package/tz-lookup), inside circular-natal-horoscope-js | CC0-1.0 |
 
 Horizons output is public domain; Open-Meteo's gazetteer is CC BY 4.0.
 
