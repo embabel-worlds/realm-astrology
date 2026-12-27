@@ -124,7 +124,7 @@ stack could not.
 |---|---|
 | positions | [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT) — 0.66″ from NASA on Mars |
 | houses | this realm's own `wasm/lib/houses.ts`, from the published formulas and astronomy-engine's sidereal time |
-| clocks | the [IANA time zone database](https://www.iana.org/time-zones), and [tz-lookup](https://github.com/darkskyapp/tz-lookup) (CC0) for which zone a pair of coordinates is in |
+| clocks | the [IANA time zone database](https://www.iana.org/time-zones), and [tz-lookup](https://github.com/darkskyapp/tz-lookup) (CC0; its map is made from [OpenStreetMap](https://www.openstreetmap.org/copyright) data, ODbL) for which zone a pair of coordinates is in |
 | birthplaces | [Open-Meteo geocoding](https://open-meteo.com/) (CC BY 4.0) — keyless, and returns the IANA zone |
 | the audit | [NASA JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) — public domain |
 
@@ -136,9 +136,9 @@ to guess at. The table is made from the IANA time zone database and covers local
 the rules in force today, which it carries on with for later years. A zone that is not in it is refused.
 
 A call has 90 seconds, so each function takes a list only as long as fits comfortably, and refuses a
-longer one with the number: 40 charts for `houseCusps`, 20 for `natalChart`, 4 for `placements` and
-`aspects`, 4 instants for `skyAt`, 2 for `transits` and `verifyAgainstNasa`, and one reading for
-`readChart`. A query over more is split into several calls.
+longer one with the number: 40 charts for `houseCusps`, 15 for `natalChart`, 4 for `placements` and
+`aspects`, 4 instants for `skyAt`, 2 for `transits`, one chart for `verifyAgainstNasa` and one reading
+for `readChart`. A query over more is split into several calls.
 
 | after changing | run, and commit what it writes |
 |---|---|
@@ -159,7 +159,7 @@ commercial grant, which is not a thing to put in a public realm.
 
 - **against astro-seek** — the signs and ascendant of a published chart;
 - **house cusps** — eight charts against reference values that `scripts/cusps.mjs` works out by another
-  method, within 4″, and the sidereal time and obliquity against Meeus' printed examples;
+  method, within 4″;
 - **the awkward births** — 21 boundary cases: daylight-saving holes that must throw, polar
   latitudes where Placidus must degrade *and say why*, quarter-hour offsets, date-line
   births, a Sun on a sign boundary;

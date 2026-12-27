@@ -2,20 +2,21 @@
  * How long a list one call takes.
  *
  * The host stops a call after 90 seconds, and the sky is a lot of arithmetic for the runtime it is
- * done in. Each of these takes about a quarter of that, because a busy machine can take more than
- * twice as long; a reading also has to wait for the model, so readings go one to a call.
+ * done in. Each of these was measured under 45 seconds on a busy machine, so one half as fast still
+ * finishes. A NASA check also waits about two seconds for each of ten bodies, and a reading waits for
+ * the model, so those go one chart to a call.
  * A longer list is refused at once, with the number, instead of being stopped half way with
  * nothing said. The producers in producers/astrology.yml carry the same numbers as
  * `maxKeysPerCall`, so a query over more charts than this makes several calls.
  */
 export const MOST_PER_CALL = {
-  natalChart: 20,
+  natalChart: 15,
   houseCusps: 40,
   placements: 4,
   aspects: 4,
   transits: 2,
   skyAt: 4,
-  verifyAgainstNasa: 2,
+  verifyAgainstNasa: 1,
   readChart: 1,
 } as const;
 

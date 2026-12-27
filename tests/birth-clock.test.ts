@@ -52,7 +52,6 @@ describe("before standard time, and one city's time kept after it", () => {
     ["Lyon on Paris time", "1900-05-05T10:00|45.76,4.84|Europe/Paris", "1900-05-05T09:50:39.000Z"],
     ["Galway on Dublin time", "1900-05-05T10:00|53.27,-9.05|Europe/Dublin", "1900-05-05T10:25:21.000Z"],
     ["Mendoza on Cordoba time", "1905-05-05T10:00|-32.89,-68.84|America/Argentina/Mendoza", "1905-05-05T14:16:48.000Z"],
-    ["Corner Brook on Newfoundland time", "1920-01-05T10:00|48.95,-57.95|America/St_Johns", "1920-01-05T13:30:52.000Z"],
     ["Berlin on its own", "1890-05-05T10:00|52.52,13.37|Europe/Berlin", "1890-05-05T09:06:32.000Z"],
     ["Helsinki on its own", "1905-05-05T10:00|60.17,24.94|Europe/Helsinki", "1905-05-05T08:20:11.000Z"],
   ])("places %s", (_, spec, utc) => {
@@ -63,6 +62,7 @@ describe("before standard time, and one city's time kept after it", () => {
   it.each([
     ["Lyon before the law of 1891", "1890-05-05T10:00|45.76,4.84|Europe/Paris"],
     ["Strasbourg while it was German", "1900-05-05T10:00|48.58,7.75|Europe/Paris"],
+    ["Corner Brook, on St John's", "1920-01-05T10:00|48.95,-57.95|America/St_Johns"],
     ["Oulu", "1905-05-05T10:00|65.01,25.47|Europe/Helsinki"],
     ["Saint Petersburg, on Moscow's", "1910-05-05T10:00|59.93,30.33|Europe/Moscow"],
     ["Calcutta, on Madras'", "1905-05-05T10:00|22.57,88.36|Asia/Kolkata"],

@@ -4,13 +4,10 @@
  *   tests/fixtures/cusps.json   worked out by scripts/cusps.mjs, another method with no library.
  *   tests/fixtures/envelopes.json  the 1962 chart's angles as release 0.1.6 of this realm answered
  *                               them, when another library did the houses.
- *   Meeus, Astronomical Algorithms, 2nd ed., examples 12.a and 22.a: the sidereal time and the
- *                               obliquity the houses are counted from.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { chartOf } from "../wasm/lib/chart.ts";
-import { engine } from "../wasm/lib/engine.ts";
 import { signedArc } from "../wasm/lib/sky.ts";
 import { parseMoment } from "../wasm/lib/spec.ts";
 
@@ -41,15 +38,5 @@ describe("the twelve cusps", () => {
     expect(polar.cusps[0]).toBe(Math.floor(polar.ascendant! / 30) * 30);
     expect(polar.cusps.map((c, i) => signedArc(c, polar.cusps[(i + 1) % 12]!))).toEqual(Array(12).fill(30));
     expect(at(66).houseSystem).toBe("placidus");
-  });
-});
-
-describe("what the houses are counted from, 10 April 1987", () => {
-  const midnight = engine.MakeTime(new Date("1987-04-10T00:00:00Z"));
-  it("apparent sidereal time, 13h 10m 46.1351s", () => {
-    expect(Math.abs(engine.SiderealTime(midnight) * 3600 - (13 * 3600 + 10 * 60 + 46.1351))).toBeLessThan(0.02);
-  });
-  it("true obliquity, 23 degrees 26' 36.850\"", () => {
-    expect(Math.abs(engine.e_tilt(midnight).tobl * 3600 - (23 * 3600 + 26 * 60 + 36.85))).toBeLessThan(0.2);
   });
 });

@@ -34,17 +34,19 @@ const XINJIANG_CLOCKS = ["Asia/Shanghai", "Asia/Urumqi", "Asia/Kashgar"];
 
 /*
  * One city's mean time that was the legal time of its whole country, by zone and starting day.
- * Only what a law or decree settles is here; anywhere else such a zone is one city's clock.
+ * Anywhere else such a zone is one city's clock. The dates are the IANA database's, and so are the
+ * reasons, in the comments of its files `europe`, `southamerica` and `africa`
+ * (https://github.com/eggert/tz).
  *
  *   France, Algeria   law of 14 March 1891: Paris mean time
  *   Ireland           Statutes (Definition of Time) Act 1880: Dublin mean time
- *   Argentina         the national time of 1894: Cordoba mean time
- *   Newfoundland      standard time 3 hours 30 minutes 52 seconds behind Greenwich, from 1884 to 1935
- *   Liberia           standard time 44 minutes 30 seconds behind Greenwich, from 1919 to 1972
+ *   Argentina         standard time from 31 October 1894: Cordoba mean time
+ *   Liberia           44 minutes 30 seconds behind Greenwich, until 1972; that it began in March 1919
+ *                     is the database's date, without a source
  */
 const NATIONAL_MEAN_TIME: [zone: string, from: string][] = [
   ["Europe/Paris", "1891-03-16"], ["Africa/Algiers", "1891-03-16"], ["Europe/Dublin", "1880-08-02"],
-  ["America/Argentina/", "1894-10-31"], ["America/St_Johns", "1884-01-01"], ["Africa/Monrovia", "1919-03-01"],
+  ["America/Argentina/", "1894-10-31"], ["Africa/Monrovia", "1919-03-01"],
 ];
 
 /* Alsace and the Moselle, which kept German time until 1918 and are in Europe/Paris today. */

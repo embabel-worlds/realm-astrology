@@ -30,6 +30,17 @@ SOFTWARE.
 tz-lookup 6.1.25 (CC0-1.0)  https://github.com/darkskyapp/tz-lookup
 ==============================================================================
 
+The licence below covers the package. The map of time zones inside it is made
+from timezone-boundary-builder's data, as the package's README says
+(https://github.com/evansiroky/timezone-boundary-builder). That data comes
+almost entirely from OpenStreetMap and is under another licence, the Open Data
+Commons Open Database License (ODbL) 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Contains information from OpenStreetMap, (c) OpenStreetMap contributors, which
+is made available here under the Open Database License (ODbL).
+https://www.openstreetmap.org/copyright
+
 CC0 1.0 Universal
 
 Statement of Purpose

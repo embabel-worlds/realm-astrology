@@ -17,7 +17,7 @@
   kind: remote
   operation: natalChart
   keyArg: specs
-  maxKeysPerCall: 20
+  maxKeysPerCall: 15
   records: "$[*]"
   # Filters nothing. One chart cast produces every body, every cusp and every aspect at once, so
   # there is no narrower fetch to ask for; the graph does the filtering, correctly.
@@ -110,7 +110,7 @@
   kind: remote
   operation: verifyAgainstNasa
   keyArg: specs
-  maxKeysPerCall: 2
+  maxKeysPerCall: 1
   records: "$[*]"
   args:
     # The one pushdown in the realm that buys anything: `WHERE c.body = 'Mars'` is rendered here
